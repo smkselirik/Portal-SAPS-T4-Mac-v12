@@ -137,6 +137,10 @@
         .btn-secondary { background-color: #64748b; }
         .btn-secondary:hover { background-color: #475569; }
 
+        /* Butang Baharu */
+        .btn-logout { background-color: #ef4444; margin-top: 10px; }
+        .btn-logout:hover { background-color: #dc2626; }
+
         /* Susun Atur Baris Pelajar (Flexbox) */
         .student-row {
             display: flex;
@@ -145,7 +149,7 @@
             border-bottom: 1px solid #e2e8f0;
             padding: 12px 0;
             gap: 10px;
-            flex-wrap: wrap; /* Membolehkan elemen turun ke bawah jika skrin terlalu kecil */
+            flex-wrap: wrap; 
         }
 
         .student-row:last-child {
@@ -156,7 +160,7 @@
             font-weight: 600;
             font-size: 1.05rem;
             color: var(--royal-blue);
-            flex: 1 1 200px; /* Boleh mengembang dan mengecut */
+            flex: 1 1 200px; 
         }
 
         .input-group {
@@ -196,11 +200,10 @@
         }
         .btn-th:hover { background-color: #d97706; }
 
-        /* Butang Dashboard */
+        /* Dashboard Table & Buttons */
         .btn-danger { background-color: #ef4444; padding: 6px 10px; font-size: 12px; width: auto;}
         .btn-update { background-color: #10b981; padding: 6px 10px; font-size: 12px; width: auto; margin-right: 5px;}
-
-        /* Dashboard Table */
+        
         .table-responsive { overflow-x: auto; }
         table {
             width: 100%;
@@ -234,7 +237,6 @@
             display: none; z-index: 1000;
         }
 
-        /* Responsive penyesuaian untuk peranti sangat kecil */
         @media (max-width: 480px) {
             .student-row {
                 flex-direction: column;
@@ -263,7 +265,7 @@
         <div id="loginSection" class="card active">
             <h2>Log Masuk Guru</h2>
             <label for="teacherId">No. Kad Pengenalan (Tanpa '-')</label>
-            <input type="number" id="teacherId" placeholder="Contoh: 800101130101" inputmode="numeric">
+            <input type="number" id="teacherId" placeholder="Contoh: 850805135684" inputmode="numeric">
             <button onclick="login()">Log Masuk</button>
         </div>
 
@@ -274,6 +276,7 @@
             <select id="subjectSelect"></select>
             <button onclick="loadStudents()" style="margin-bottom: 10px;">Mula Isi Markah</button>
             <button class="btn-secondary" onclick="showDashboard()">Semak Dashboard Markah</button>
+            <button class="btn-logout" onclick="logout()">Log Keluar</button>
         </div>
 
         <div id="entrySection" class="card">
@@ -381,8 +384,6 @@
         };
 
         const sheetCSVUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR831uDWcPfxf9zOj-mekolv_DMkdsYRMdVsxoLcKqwL88z-tetvP57ti5wB5M2dYIXYVZf9eX7R6Q8/pub?gid=1615224868&single=true&output=csv";
-        
-        // URL GAS Baharu dari prompt terbaharu
         const gasUrl = "https://script.google.com/macros/s/AKfycbztn63Bhbjl6EKwvVFadcYNY3jzA0Nuty-_veEYQBkLenytXxQWZY5h7GweO3maDLn0/exec";
 
         let currentTeacher = null;
@@ -416,6 +417,17 @@
             }
         }
 
+        function logout() {
+            if(confirm("Adakah anda pasti mahu log keluar?")) {
+                currentTeacher = null;
+                selectedSubjectName = "";
+                selectedClassName = "";
+                currentStudents = [];
+                document.getElementById('teacherId').value = ""; // Kosongkan input IC
+                switchCard('loginSection');
+            }
+        }
+
         function backToSelection() {
             switchCard('selectionSection');
         }
@@ -436,14 +448,12 @@
             return 'G';
         }
 
-        // Fungsi kemaskini kotak indikator gred secara masa nyata
         function updateGradeUI(idx) {
             const val = document.getElementById(`mark_input_${idx}`).value.trim();
             const grade = calculateGrade(val);
             const indicator = document.getElementById(`grade_ind_${idx}`);
             indicator.innerText = grade;
             
-            // Ubah warna mengikut gred untuk lebih mesra pengguna
             if(grade === 'TH') { indicator.style.color = '#d97706'; }
             else if(['A+','A','A-'].includes(grade)) { indicator.style.color = '#10b981'; }
             else if(grade === 'G') { indicator.style.color = '#ef4444'; }
@@ -488,7 +498,6 @@
                             currentStudents.push(studentName);
                             let idx = currentStudents.length - 1;
                             
-                            // Susunan selari (Nama | Input | Gred | TH)
                             html += `
                             <div class="student-row">
                                 <div class="student-name">${idx + 1}. ${studentName}</div>
@@ -520,7 +529,7 @@
         function setTH(idx) {
             const input = document.getElementById(`mark_input_${idx}`);
             input.value = 'TH';
-            updateGradeUI(idx); // Update span gred
+            updateGradeUI(idx); 
             
             let nextInput = document.getElementById(`mark_input_${idx + 1}`);
             if(nextInput) nextInput.focus();
